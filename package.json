@@ -1,0 +1,25 @@
+{
+  "name": "click-bike-service-frontend",
+  "version": "1.0.0",
+  "private": true,
+  "packageManager": "npm@11.19.0",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "turbo run dev --filter=super-admin-web",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck"
+  },
+  "devDependencies": {
+    "turbo": "^2.5.0"
+  },
+  "dependencies": {
+    "@countrystatecity/countries-browser": "^3.0.1",
+    "@tabler/icons-react": "^3.55.0",
+    "lucide-react": "^1.87.0",
+    "tailwind-scrollbar-hide": "^4.0.0"
+  }
+}
