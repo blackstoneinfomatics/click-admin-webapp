@@ -12,9 +12,11 @@ import { CoverageTabView } from "@/features/services/components/coverage-tab-vie
 import { HistoryTab } from "@/features/services/components/history-tab";
 import { OperatingHoursTabView } from "@/features/services/components/operating-hours-tab-view";
 
+
 import { parseServicePointsFromBoundary } from "@/features/services/utils/boundary";
 import type { ServiceAreaViewTab } from "@/features/services/types";
 import { normalizeWeeklySchedule } from "@/features/services/constants";
+import { OverridesTab } from "@/features/services/components/overrides-tab";
 
 export default function ViewServiceAreaPage() {
     const params = useParams<{ id: string }>();
@@ -40,7 +42,6 @@ export default function ViewServiceAreaPage() {
                 // Coverage — authoritative source
                 try {
                     const boundaryRes = await serviceAreaService.getBoundary(serviceId);
-                    console.log("[view] GET /boundary:", JSON.stringify(boundaryRes.data, null, 2));
                     setServicePoints(parseServicePointsFromBoundary(boundaryRes.data.boundary));
                 } catch (bErr) {
                     console.warn("getBoundary failed, using getById.boundary:", bErr);
@@ -118,35 +119,7 @@ export default function ViewServiceAreaPage() {
                 />
             )}
 
-            {activeTab === "holidays" && (
-                <section className="rounded-2xl border border-slate-800 bg-[#111827] p-5">
-                    <h2 className="text-base font-semibold text-white">Holidays / Emergency Closure</h2>
-                    {!service.serviceStop?.enabled ? (
-                        <p className="mt-4 rounded-xl border border-slate-800 bg-[#0C1321] p-4 text-sm text-slate-400">
-                            No active closure.
-                        </p>
-                    ) : (
-                        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                            <div className="rounded-lg bg-[#0C1321] p-4">
-                                <p className="text-xs text-slate-500">Scope</p>
-                                <p className="mt-1 text-sm text-slate-200">{service.serviceStop.scope}</p>
-                            </div>
-                            <div className="rounded-lg bg-[#0C1321] p-4">
-                                <p className="text-xs text-slate-500">Reason</p>
-                                <p className="mt-1 text-sm text-slate-200">{service.serviceStop.reason || "—"}</p>
-                            </div>
-                            <div className="rounded-lg bg-[#0C1321] p-4">
-                                <p className="text-xs text-slate-500">Start Date</p>
-                                <p className="mt-1 text-sm text-slate-200">{service.serviceStop.startDate || "—"}</p>
-                            </div>
-                            <div className="rounded-lg bg-[#0C1321] p-4">
-                                <p className="text-xs text-slate-500">End Date</p>
-                                <p className="mt-1 text-sm text-slate-200">{service.serviceStop.endDate || "Indefinite"}</p>
-                            </div>
-                        </div>
-                    )}
-                </section>
-            )}
+            {activeTab === "holidays" && <OverridesTab serviceId={service.id} />}
 
             {activeTab === "history" && <HistoryTab serviceId={service.id} />}
         </div>

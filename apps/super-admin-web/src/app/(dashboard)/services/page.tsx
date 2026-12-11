@@ -174,19 +174,11 @@ export default function ServicesPage() {
             header: "Actions",
             align: "right",
             render: (row) => (
-                <div className="flex items-center justify-end gap-2">
-                    <Link
-                        href={`/services/${row.id}`}
-                        className="rounded-lg border border-slate-700 px-3 py-1.5 text-xs font-medium text-slate-300 hover:bg-slate-800"
-                    >
-                        View
-                    </Link>
-                    <Link
-                        href={`/services/${row.id}/edit`}
-                        className="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-500"
-                    >
-                        Edit
-                    </Link>
+                <div className="flex justify-end">
+                    <ActionMenu
+                        viewHref={`/services/${row.id}`}
+                        editHref={`/services/${row.id}/edit`}
+                    />
                 </div>
             ),
         },

@@ -33,6 +33,7 @@ export interface ServiceAreaRecord {
     boundary?: any;
     servicePoints?: ServicePoint[];
     weeklySchedule?: Record<string, { enabled: boolean; startTime: string; endTime: string }>;
+    /** @deprecated Use ServiceAreaOverride records instead. */
     serviceStop?: {
         enabled: boolean;
         scope: "SERVICE_AREA" | "AREA" | "CITY";
@@ -179,3 +180,63 @@ export interface DailyWorkingHours {
 }
 
 export type WeeklyWorkingSchedule = Record<WeekdayKey, DailyWorkingHours>;
+
+// ── Service Area Overrides (Holidays / Emergency Closures) ──────────
+
+export type OverrideType = "CLOSED" | "OPEN";
+export type OverrideSource = "SCHEDULED" | "EMERGENCY";
+
+export interface ServiceAreaOverride {
+    id: string;
+    serviceAreaId: string;
+    type: OverrideType;
+    source: OverrideSource;
+    startsAt: string;   // ISO 8601, no timezone suffix
+    endsAt: string;
+    reason: string;
+    createdAt?: string;
+    updatedAt?: string;
+    deletedAt?: string | null;
+    createdBy?: string;
+    updatedBy?: string;
+}
+
+export interface CreateServiceAreaOverridePayload {
+    type: OverrideType;
+    source: OverrideSource;
+    startsAt: string;
+    endsAt: string;
+    reason: string;
+}
+
+export interface UpdateServiceAreaOverridePayload {
+    type?: OverrideType;
+    source?: OverrideSource;
+    startsAt?: string;
+    endsAt?: string;
+    reason?: string;
+}
+
+export interface ListServiceAreaOverridesQuery {
+    page?: number;
+    limit?: number;
+    type?: OverrideType;
+    source?: OverrideSource;
+    from?: string;
+    to?: string;
+    sortBy?: string;
+    sortOrder?: "asc" | "desc";
+}
+
+export interface ListServiceAreaOverridesResponse {
+    items: ServiceAreaOverride[];
+    meta?: {
+        totalItems: number;
+        itemCount: number;
+        itemsPerPage: number;
+        totalPages: number;
+        currentPage: number;
+        hasNextPage: boolean;
+        hasPreviousPage: boolean;
+    };
+}

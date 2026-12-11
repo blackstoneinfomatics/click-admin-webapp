@@ -11,6 +11,7 @@ import { BasicInfoForm } from "@/features/services/components/basic-info-form";
 import { CoverageTabEdit } from "@/features/services/components/coverage-tab-edit";
 import { DeleteDangerZone } from "@/features/services/components/delete-danger-zone";
 import { OperatingHoursTab } from "@/features/services/components/operating-hours-tab";
+import { OverridesTab } from "@/features/services/components/overrides-tab";
 
 import {
     buildBoundaryPayload,
@@ -88,7 +89,6 @@ export default function EditServicePage() {
                     status: found.status,
                 });
 
-                // Authoritative coverage from dedicated boundary endpoint
                 try {
                     const boundaryRes = await serviceAreaService.getBoundary(serviceId);
                     setServicePoints(parseServicePointsFromBoundary(boundaryRes.data.boundary));
@@ -185,23 +185,17 @@ export default function EditServicePage() {
             return;
         }
 
-        // Debug: verify drag → payload → parse round-trip before hitting the API
         verifyRoundTrip(servicePoints);
 
         setSavingCoverage(true);
 
-        // Build payload from CURRENT state (includes dragged vertices)
         const boundary = buildBoundaryPayload(servicePoints);
         const payload = { boundary, changeReason: reason };
-        console.log("[edit] PATCH /boundary payload:", JSON.stringify(payload, null, 2));
 
         try {
             await serviceAreaService.updateBoundary(service.id, payload);
 
-            // Re-fetch authoritative boundary and hydrate state with it
             const boundaryRes = await serviceAreaService.getBoundary(service.id);
-            console.log("[edit] GET /boundary after save:", JSON.stringify(boundaryRes.data, null, 2));
-
             const fresh = parseServicePointsFromBoundary(boundaryRes.data.boundary);
             setServicePoints(fresh);
             setCoverageMessage("Service coverage saved successfully.");
@@ -329,36 +323,7 @@ export default function EditServicePage() {
                 />
             )}
 
-            {activeTab === "holidays" && (
-                <section className="rounded-2xl border border-slate-800 bg-[#111827] p-5">
-                    <h2 className="text-base font-semibold text-white">Holidays / Emergency Closure</h2>
-                    <p className="mt-1 text-sm text-slate-400">Read-only.</p>
-                    {!service.serviceStop?.enabled ? (
-                        <p className="mt-4 rounded-xl border border-slate-800 bg-[#0C1321] p-4 text-sm text-slate-400">
-                            No active closure.
-                        </p>
-                    ) : (
-                        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                            <div className="rounded-lg bg-[#0C1321] p-4">
-                                <p className="text-xs text-slate-500">Scope</p>
-                                <p className="mt-1 text-sm text-slate-200">{service.serviceStop.scope}</p>
-                            </div>
-                            <div className="rounded-lg bg-[#0C1321] p-4">
-                                <p className="text-xs text-slate-500">Reason</p>
-                                <p className="mt-1 text-sm text-slate-200">{service.serviceStop.reason || "—"}</p>
-                            </div>
-                            <div className="rounded-lg bg-[#0C1321] p-4">
-                                <p className="text-xs text-slate-500">Start Date</p>
-                                <p className="mt-1 text-sm text-slate-200">{service.serviceStop.startDate || "—"}</p>
-                            </div>
-                            <div className="rounded-lg bg-[#0C1321] p-4">
-                                <p className="text-xs text-slate-500">End Date</p>
-                                <p className="mt-1 text-sm text-slate-200">{service.serviceStop.endDate || "Indefinite"}</p>
-                            </div>
-                        </div>
-                    )}
-                </section>
-            )}
+            {activeTab === "holidays" && <OverridesTab serviceId={service.id} />}
         </div>
     );
 }

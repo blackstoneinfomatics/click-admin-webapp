@@ -13,7 +13,12 @@ import type {
     BoundaryHistoryVersionDetail,
     ServiceAreaOperatingHoursResponse,
     UpdateServiceAreaOperatingHoursPayload,
-
+    // ── Overrides ──
+    ServiceAreaOverride,
+    CreateServiceAreaOverridePayload,
+    UpdateServiceAreaOverridePayload,
+    ListServiceAreaOverridesQuery,
+    ListServiceAreaOverridesResponse,
 } from "../types/service-area.types";
 
 interface Envelope<T> {
@@ -59,6 +64,21 @@ function buildQueryString(query?: ListServiceAreasQuery): string {
     return qs ? `?${qs}` : "";
 }
 
+function buildOverridesQueryString(query?: ListServiceAreaOverridesQuery): string {
+    if (!query) return "";
+    const p = new URLSearchParams();
+    if (query.page !== undefined) p.append("page", String(query.page));
+    if (query.limit !== undefined) p.append("limit", String(query.limit));
+    if (query.type) p.append("type", query.type);
+    if (query.source) p.append("source", query.source);
+    if (query.from) p.append("from", query.from);
+    if (query.to) p.append("to", query.to);
+    if (query.sortBy) p.append("sortBy", query.sortBy);
+    if (query.sortOrder) p.append("sortOrder", query.sortOrder);
+    const s = p.toString();
+    return s ? `?${s}` : "";
+}
+
 export const serviceAreaService = {
     async list(query?: ListServiceAreasQuery): Promise<ListEnvelope> {
         return apiClient.get<ListEnvelope>(
@@ -92,10 +112,6 @@ export const serviceAreaService = {
         );
     },
 
-    /**
-     * GET /service-areas/:id/boundary
-     * Returns the current boundary + service points.
-     */
     async getBoundary(id: string): Promise<Envelope<ServiceAreaBoundaryResponse>> {
         return apiClient.get<Envelope<ServiceAreaBoundaryResponse>>(
             SERVICE_AREA_ENDPOINTS.GET_BOUNDARY(id)
@@ -114,6 +130,7 @@ export const serviceAreaService = {
             SERVICE_AREA_ENDPOINTS.DELETE(id)
         );
     },
+
     async getBoundaryHistory(
         id: string,
         query?: ListBoundaryHistoryQuery
@@ -132,7 +149,6 @@ export const serviceAreaService = {
         );
     },
 
-    /** GET /service-areas/:id/boundary/history/:version */
     async getBoundaryVersion(
         id: string,
         version: number
@@ -141,7 +157,7 @@ export const serviceAreaService = {
             SERVICE_AREA_ENDPOINTS.BOUNDARY_HISTORY_VERSION(id, version)
         );
     },
-    /** GET /service-areas/:id/operating-hours */
+
     async getOperatingHours(
         id: string
     ): Promise<Envelope<ServiceAreaOperatingHoursResponse>> {
@@ -150,7 +166,6 @@ export const serviceAreaService = {
         );
     },
 
-    /** PUT /service-areas/:id/operating-hours */
     async updateOperatingHours(
         id: string,
         payload: UpdateServiceAreaOperatingHoursPayload
@@ -161,6 +176,58 @@ export const serviceAreaService = {
         );
     },
 
-};
+    // ── Overrides (Holidays / Emergency Closures) ─────────────────────
 
-//packages/api/src/services/service-area.service.ts
+    /** GET /admin/service-areas/:id/overrides */
+    async listOverrides(
+        id: string,
+        query?: ListServiceAreaOverridesQuery
+    ): Promise<Envelope<ListServiceAreaOverridesResponse>> {
+        return apiClient.get<Envelope<ListServiceAreaOverridesResponse>>(
+            `${SERVICE_AREA_ENDPOINTS.OVERRIDES(id)}${buildOverridesQueryString(query)}`
+        );
+    },
+
+    /** GET /admin/service-areas/:id/overrides/:overrideId */
+    async getOverride(
+        id: string,
+        overrideId: string
+    ): Promise<Envelope<ServiceAreaOverride>> {
+        return apiClient.get<Envelope<ServiceAreaOverride>>(
+            SERVICE_AREA_ENDPOINTS.OVERRIDE_BY_ID(id, overrideId)
+        );
+    },
+
+    /** POST /admin/service-areas/:id/overrides */
+    async createOverride(
+        id: string,
+        payload: CreateServiceAreaOverridePayload
+    ): Promise<Envelope<ServiceAreaOverride>> {
+        return apiClient.post<Envelope<ServiceAreaOverride>>(
+            SERVICE_AREA_ENDPOINTS.OVERRIDES(id),
+            payload
+        );
+    },
+
+    /** PATCH /admin/service-areas/:id/overrides/:overrideId */
+    async updateOverride(
+        id: string,
+        overrideId: string,
+        payload: UpdateServiceAreaOverridePayload
+    ): Promise<Envelope<ServiceAreaOverride>> {
+        return apiClient.patch<Envelope<ServiceAreaOverride>>(
+            SERVICE_AREA_ENDPOINTS.OVERRIDE_BY_ID(id, overrideId),
+            payload
+        );
+    },
+
+    /** DELETE /admin/service-areas/:id/overrides/:overrideId */
+    async deleteOverride(
+        id: string,
+        overrideId: string
+    ): Promise<Envelope<{ id: string }>> {
+        return apiClient.delete<Envelope<{ id: string }>>(
+            SERVICE_AREA_ENDPOINTS.OVERRIDE_BY_ID(id, overrideId)
+        );
+    },
+};

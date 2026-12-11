@@ -18,30 +18,49 @@ export * from "./endpoints/service-area.endpoints";
 export * from "./services/service-area.service";
 export * from "./types/service-area.types";
 
-// packages/api/src/index.ts — append these lines
+// ── Explicit re-exports (for tooling that doesn't follow `export *`) ──
+
 export { serviceAreaService } from "./services/service-area.service";
 export {
     SERVICE_AREA_ENDPOINTS,
     SERVICE_AREA_BASE,
+    SERVICE_AREA_ADMIN_BASE,
 } from "./endpoints/service-area.endpoints";
+
 export type {
+    // Core
     ServiceAreaRecord,
-    ServiceAreaBoundaryResponse,
     ServiceMapPoint,
+    ServicePoint,
     CreateServiceAreaPayload,
     UpdateServiceAreaPayload,
-    UpdateBoundaryPayload,
     ListServiceAreasQuery,
+
+    // Boundary
+    UpdateBoundaryPayload,
+    ServiceAreaBoundaryResponse,
+
+    // Boundary History
     BoundaryHistoryVersion,
     BoundaryHistoryListResponse,
     BoundaryHistoryVersionDetail,
     ListBoundaryHistoryQuery,
+
+    // Operating Hours
     WeekdayKey,
+    DayOfWeek,
     OperatingHoursEntry,
     UpdateServiceAreaOperatingHoursPayload,
     ServiceAreaOperatingHoursResponse,
     DailyWorkingHours,
     WeeklyWorkingSchedule,
-} from "./types/service-area.types";
 
-//packages/api/src/index.ts
+    // Overrides (Holidays / Emergency Closures)
+    OverrideType,
+    OverrideSource,
+    ServiceAreaOverride,
+    CreateServiceAreaOverridePayload,
+    UpdateServiceAreaOverridePayload,
+    ListServiceAreaOverridesQuery,
+    ListServiceAreaOverridesResponse,
+} from "./types/service-area.types";
