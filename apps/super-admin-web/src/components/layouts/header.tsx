@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useSyncExternalStore } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { useAuth } from "@/providers/auth-provider";
 import { IconArrowLeft } from "@tabler/icons-react";
@@ -10,6 +10,9 @@ const pageTitles: Record<string, string> = {
     "/services": "Services",
     "/riders": "Riders",
     "/drivers": "Drivers",
+    "/vehicles/dashboard": "Vehicle Dashboard",
+    "/vehicles/master": "Vehicle Master",
+    "/vehicles/operation": "Vehicle Operation",
     "/vehicles": "Vehicles",
     "/rides": "Rides",
     "/subscriptions": "Subscriptions",
@@ -20,27 +23,43 @@ const pageTitles: Record<string, string> = {
     "/profile": "My Profile",
 };
 
+function subscribeToHistory(onChange: () => void) {
+    window.addEventListener("popstate", onChange);
+    window.addEventListener("pageshow", onChange);
+    return () => {
+        window.removeEventListener("popstate", onChange);
+        window.removeEventListener("pageshow", onChange);
+    };
+}
+
+function getHistorySnapshot() {
+    return window.history.length > 1;
+}
+
+function getServerHistorySnapshot() {
+    return false;
+}
+
 export default function Header() {
     const { user, logout } = useAuth();
     const router = useRouter();
     const pathname = usePathname();
     const [loggingOut, setLoggingOut] = useState(false);
     const [profileOpen, setProfileOpen] = useState(false);
-    const [canGoBack, setCanGoBack] = useState(false);
+    const canGoBack = useSyncExternalStore(
+        subscribeToHistory,
+        getHistorySnapshot,
+        getServerHistorySnapshot
+    );
     const profileRef = useRef<HTMLDivElement>(null);
+    const showBackButton =
+        canGoBack &&
+        !["/vehicles/dashboard", "/vehicles/master", "/vehicles/operation"].includes(pathname);
 
     // Get dynamic title based on current path
     const currentTitle = Object.entries(pageTitles).find(
         ([path]) => pathname === path || pathname.startsWith(`${path}/`)
     )?.[1] || "Dashboard";
-
-    // Check if we can go back (avoid showing button if it's the first page visited)
-    useEffect(() => {
-        if (typeof window !== "undefined") {
-            // History length > 1 means there is a previous page in the browser history
-            setCanGoBack(window.history.length > 1);
-        }
-    }, [pathname]);
 
     useEffect(() => {
         function handleClickOutside(event: MouseEvent) {
@@ -86,7 +105,7 @@ export default function Header() {
 
             {/* Left Side: Back Button & Title */}
             <div className="flex items-center gap-4">
-                {canGoBack && (
+                {showBackButton && (
                     <button
                         onClick={() => router.back()}
                         className="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-800/50 text-slate-400 transition hover:bg-slate-800 hover:text-white"
