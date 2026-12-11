@@ -8,8 +8,8 @@ import VehicleTypesTab from "./components/vehicle-types-tab";
 
 const tabs = [
     { id: "types", label: "Types", Component: VehicleTypesTab },
-    { id: "models", label: "Models", Component: VehicleModelsTab },
     { id: "makes", label: "Makes", Component: VehicleMakesTab },
+        { id: "models", label: "Models", Component: VehicleModelsTab },
     { id: "documentation", label: "Documentation", Component: VehicleDocumentationTab },
 ] as const;
 
