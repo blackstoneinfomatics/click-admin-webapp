@@ -13,6 +13,10 @@ export * from "./endpoints/user.endpoints";
 export * from "./services/user.service";
 export * from "./types/user.types";
 
+export * from "./endpoints/vehicle.endpoints";
+export * from "./services/vehicles.service";
+export * from "./types/vehicle.types";
+
 // --- Service Area ---
 export * from "./endpoints/service-area.endpoints";
 export * from "./services/service-area.service";

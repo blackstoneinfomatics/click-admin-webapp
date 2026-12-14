@@ -16,6 +16,7 @@ interface DataTablePagination {
     currentPage: number;
     totalPages: number;
     onPageChange: (page: number) => void;
+    showWhenSinglePage?: boolean;
 }
 
 interface DataTableProps<T> {
@@ -25,6 +26,7 @@ interface DataTableProps<T> {
     loading?: boolean;
     emptyMessage?: string;
     pagination?: DataTablePagination;
+    fixedLayout?: boolean;
     tableClassName?: string;
     rowClassName?: (row: T) => string;
 }
@@ -56,7 +58,7 @@ export function StatusToggle({
                 aria-label="Toggle status"
                 onClick={onToggle}
                 disabled={disabled || loading}
-                className={`relative h-6 w-11 shrink-0 rounded-full transition disabled:opacity-50 ${isActive ? "bg-emerald-600" : "bg-slate-600"
+                className={`relative h-6 w-11 shrink-0 cursor-pointer rounded-full transition disabled:cursor-not-allowed disabled:opacity-50 ${isActive ? "bg-emerald-600" : "bg-slate-600"
                     }`}
             >
                 <span
@@ -75,6 +77,7 @@ export default function DataTable<T>({
     loading = false,
     emptyMessage = "No records found",
     pagination,
+    fixedLayout = false,
     tableClassName = "",
     rowClassName,
 }: DataTableProps<T>) {
@@ -98,7 +101,11 @@ export default function DataTable<T>({
                 style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
             >
                 <table
-                    className={`w-full min-w-max border-collapse text-left text-sm whitespace-nowrap ${tableClassName}`}
+                    className={`w-full ${
+                        fixedLayout
+                            ? "min-w-[900px] table-fixed whitespace-normal"
+                            : "min-w-max whitespace-nowrap"
+                    } border-collapse text-left text-sm ${tableClassName}`}
                 >
                     <thead className="bg-slate-900/80">
                         <tr>
@@ -158,7 +165,8 @@ export default function DataTable<T>({
                 </table>
             </div>
 
-            {pagination && pagination.totalPages > 1 && (
+            {pagination &&
+                (pagination.totalPages > 1 || pagination.showWhenSinglePage) && (
                 <div className="flex items-center justify-between border-t border-slate-800 px-5 py-4">
                     <p className="text-sm text-slate-500">
                         Page {pagination.currentPage} of {pagination.totalPages}
@@ -182,7 +190,7 @@ export default function DataTable<T>({
                         </button>
                     </div>
                 </div>
-            )}
+                )}
         </div>
     );
 }

@@ -14,6 +14,7 @@ export interface ActionMenuItem {
 
 interface ActionMenuProps {
     items?: ActionMenuItem[];
+    menuItemClassName?: string;
     // Backward-compatible props (used by /services page):
     viewHref?: string;
     editHref?: string;
@@ -22,6 +23,7 @@ interface ActionMenuProps {
 
 export default function ActionMenu({
     items,
+    menuItemClassName = "",
     viewHref,
     editHref,
     align = "right",
@@ -76,12 +78,12 @@ export default function ActionMenu({
                 type="button"
                 onClick={toggleMenu}
                 aria-expanded={open}
-                className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-700 bg-slate-900 text-slate-300 transition hover:border-indigo-500 hover:text-white"
+                className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-slate-700 bg-slate-900 text-slate-300 transition hover:border-indigo-500 hover:text-white"
             >
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
-                    <circle cx="5" cy="12" r="1.8" />
+                    <circle cx="12" cy="5" r="1.8" />
                     <circle cx="12" cy="12" r="1.8" />
-                    <circle cx="19" cy="12" r="1.8" />
+                    <circle cx="12" cy="19" r="1.8" />
                 </svg>
             </button>
 
@@ -98,7 +100,7 @@ export default function ActionMenu({
                             className="z-[9999] w-36 rounded-xl border border-slate-700 bg-slate-900 p-1.5 shadow-2xl"
                         >
                             {menuItems.map((item, i) => {
-                                const baseCls = `block w-full rounded-lg px-3 py-2 text-left text-sm transition ${item.danger
+                                const baseCls = `block w-full cursor-pointer rounded-lg px-3 py-2 text-left ${menuItemClassName || "text-sm"} transition ${item.danger
                                     ? "text-rose-300 hover:bg-rose-500/10"
                                     : "text-slate-300 hover:bg-slate-800 hover:text-white"
                                     } ${item.disabled ? "opacity-50 pointer-events-none" : ""}`;
