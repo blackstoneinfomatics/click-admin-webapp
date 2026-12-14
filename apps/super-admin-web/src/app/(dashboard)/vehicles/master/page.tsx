@@ -23,7 +23,7 @@ const VehicleMasterPage = () => {
             <nav
                 aria-label="Vehicle master sections"
                 role="tablist"
-                className="flex gap-2 overflow-x-auto border-b border-slate-800"
+                className="flex gap-2 overflow-x-auto"
             >
                 {tabs.map((tab) => (
                     <button
@@ -34,10 +34,11 @@ const VehicleMasterPage = () => {
                         aria-selected={activeTab === tab.id}
                         aria-controls={`vehicle-master-panel-${tab.id}`}
                         onClick={() => setActiveTab(tab.id)}
-                        className={`shrink-0 border-b-2 px-4 py-3 text-sm font-medium transition ${activeTab === tab.id
-                            ? "border-indigo-500 text-indigo-400"
-                            : "border-transparent text-slate-400 hover:text-white"
-                            }`}
+                        className={`shrink-0 border-b-2 cursor-pointer px-4 py-2 text-sm font-medium transition ${
+                            activeTab === tab.id
+                                ? "border-indigo-500 text-indigo-400"
+                                : "border-transparent text-slate-400 hover:text-white"
+                        }`}
                     >
                         {tab.label}
                     </button>

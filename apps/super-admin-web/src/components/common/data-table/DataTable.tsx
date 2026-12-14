@@ -58,7 +58,7 @@ export function StatusToggle({
                 aria-label="Toggle status"
                 onClick={onToggle}
                 disabled={disabled || loading}
-                className={`relative h-6 w-11 shrink-0 cursor-pointer rounded-full transition disabled:cursor-not-allowed disabled:opacity-50 ${isActive ? "bg-emerald-600" : "bg-slate-600"
+                className={`relative h-6 w-11 shrink-0 cursor-pointer rounded-full transition disabled:cursor-not-allowed disabled:opacity-50 ${isActive ? "bg-linear-to-br from-violet-500 to-blue-500" : "bg-slate-600"
                     }`}
             >
                 <span

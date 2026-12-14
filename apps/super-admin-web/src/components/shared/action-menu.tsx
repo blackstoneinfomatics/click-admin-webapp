@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
+import type { CSSProperties } from "react";
 
 export interface ActionMenuItem {
     label: string;
@@ -10,11 +11,11 @@ export interface ActionMenuItem {
     onClick?: () => void;       // if set, renders as <button>
     danger?: boolean;           // red text
     disabled?: boolean;         // dimmed + non-interactive
+    style?: CSSProperties;
 }
 
 interface ActionMenuProps {
     items?: ActionMenuItem[];
-    menuItemClassName?: string;
     // Backward-compatible props (used by /services page):
     viewHref?: string;
     editHref?: string;
@@ -23,7 +24,6 @@ interface ActionMenuProps {
 
 export default function ActionMenu({
     items,
-    menuItemClassName = "",
     viewHref,
     editHref,
     align = "right",
@@ -100,7 +100,7 @@ export default function ActionMenu({
                             className="z-[9999] w-36 rounded-xl border border-slate-700 bg-slate-900 p-1.5 shadow-2xl"
                         >
                             {menuItems.map((item, i) => {
-                                const baseCls = `block w-full cursor-pointer rounded-lg px-3 py-2 text-left ${menuItemClassName || "text-sm"} transition ${item.danger
+                                const baseCls = `block w-full cursor-pointer rounded-lg px-3 py-2 text-left text-sm transition ${item.danger
                                     ? "text-rose-300 hover:bg-rose-500/10"
                                     : "text-slate-300 hover:bg-slate-800 hover:text-white"
                                     } ${item.disabled ? "opacity-50 pointer-events-none" : ""}`;
@@ -112,6 +112,7 @@ export default function ActionMenu({
                                             href={item.href}
                                             onClick={() => setOpen(false)}
                                             className={baseCls}
+                                            style={item.style}
                                         >
                                             {item.label}
                                         </Link>
@@ -128,6 +129,7 @@ export default function ActionMenu({
                                         }}
                                         disabled={item.disabled}
                                         className={baseCls}
+                                        style={item.style}
                                     >
                                         {item.label}
                                     </button>
