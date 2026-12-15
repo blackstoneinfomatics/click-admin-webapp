@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect, useSyncExternalStore } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { useAuth } from "@/providers/auth-provider";
+import Loader from "@/components/shared/loader";
 import { IconArrowLeft } from "@tabler/icons-react";
 
 const pageTitles: Record<string, string> = {
@@ -149,7 +150,11 @@ export default function Header() {
                                     disabled={loggingOut}
                                     className="w-full rounded-lg px-3 py-2 text-left text-sm text-red-400 hover:bg-red-500/10 disabled:opacity-50"
                                 >
-                                    {loggingOut ? "Logging out..." : "Logout"}
+                                    {loggingOut ? (
+                                        <Loader label="Logging out..." size="sm" inline />
+                                    ) : (
+                                        "Logout"
+                                    )}
                                 </button>
                             </div>
                         </div>

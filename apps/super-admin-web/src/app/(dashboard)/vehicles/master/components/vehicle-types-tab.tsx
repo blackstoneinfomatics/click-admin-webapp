@@ -1,11 +1,21 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import { ArrowUpDown, Car, Pencil, Plus, Search, X } from "lucide-react";
+import {
+  ArrowUpDown,
+  Car,
+  Pencil,
+  Plus,
+  Search,
+  X,
+} from "lucide-react";
 import DataTable, {
   type DataTableColumn,
   StatusToggle,
 } from "@/components/common/data-table/DataTable";
+import FailurePopup from "@/components/shared/failure-popup";
+import Loader from "@/components/shared/loader";
+import SuccessPopup from "@/components/shared/success-popup";
 import {
   vehiclesService,
   type VehicleTypeRecord,
@@ -40,10 +50,10 @@ const VehicleTypesTab = () => {
   const [isDetailsLoading, setIsDetailsLoading] = useState(false);
   const [detailsError, setDetailsError] = useState("");
   const [saveError, setSaveError] = useState("");
+  const [successMessage, setSuccessMessage] = useState("");
   const [editName, setEditName] = useState("");
   const [editDescription, setEditDescription] = useState("");
   const [editPassengerCapacity, setEditPassengerCapacity] = useState("");
-  const [isEditingDetails, setIsEditingDetails] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
   const detailsRequestId = useRef(0);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
@@ -53,6 +63,13 @@ const VehicleTypesTab = () => {
   const [createError, setCreateError] = useState("");
   const [isCreating, setIsCreating] = useState(false);
   const [updatingStatusId, setUpdatingStatusId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!successMessage) return;
+
+    const timeoutId = window.setTimeout(() => setSuccessMessage(""), 3000);
+    return () => window.clearTimeout(timeoutId);
+  }, [successMessage]);
 
   useEffect(() => {
     let isCurrentRequest = true;
@@ -109,6 +126,7 @@ const VehicleTypesTab = () => {
       setNewPassengerCapacity("");
       setCurrentPage(1);
       setRefreshKey((current) => current + 1);
+      setSuccessMessage("Vehicle type created successfully.");
     } catch (requestError) {
       setCreateError(
         requestError instanceof Error
@@ -132,6 +150,9 @@ const VehicleTypesTab = () => {
           item.id === vehicleType.id ? { ...item, status: nextStatus } : item,
         ),
       );
+      setSuccessMessage(
+        `Vehicle type status changed to ${nextStatus.toLowerCase()}.`,
+      );
     } catch (requestError) {
       setError(
         requestError instanceof Error
@@ -147,7 +168,6 @@ const VehicleTypesTab = () => {
     const requestId = ++detailsRequestId.current;
     setSelectedVehicleType(vehicleType);
     setIsDetailsLoading(true);
-    setIsEditingDetails(false);
     setDetailsError("");
     setSaveError("");
 
@@ -176,7 +196,10 @@ const VehicleTypesTab = () => {
 
   const handleUpdateVehicleType = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!selectedVehicleType || !isEditingDetails) return;
+    if (!selectedVehicleType) {
+      setSaveError("Select a vehicle type before saving.");
+      return;
+    }
 
     setSaveError("");
     setIsUpdating(true);
@@ -194,12 +217,9 @@ const VehicleTypesTab = () => {
           item.id === response.data.id ? response.data : item,
         ),
       );
-      setSelectedVehicleType(response.data);
-      setEditName(response.data.name);
-      setEditDescription(response.data.description);
-      setEditPassengerCapacity(String(response.data.passengerCapacity));
-      setIsEditingDetails(false);
       setRefreshKey((current) => current + 1);
+      setSuccessMessage("Vehicle type updated successfully.");
+      handleCloseDetails();
     } catch (requestError) {
       setSaveError(
         requestError instanceof Error
@@ -215,18 +235,8 @@ const VehicleTypesTab = () => {
     detailsRequestId.current += 1;
     setSelectedVehicleType(null);
     setIsDetailsLoading(false);
-    setIsEditingDetails(false);
     setDetailsError("");
     setSaveError("");
-  };
-
-  const handleCancelEdit = () => {
-    if (!selectedVehicleType) return;
-    setEditName(selectedVehicleType.name);
-    setEditDescription(selectedVehicleType.description);
-    setEditPassengerCapacity(String(selectedVehicleType.passengerCapacity));
-    setSaveError("");
-    setIsEditingDetails(false);
   };
 
   const filteredVehicleTypes = useMemo(() => {
@@ -338,6 +348,10 @@ const VehicleTypesTab = () => {
 
   return (
     <div className="space-y-5">
+      <SuccessPopup
+        message={successMessage}
+        onDismiss={() => setSuccessMessage("")}
+      />
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <h2 className="text-lg font-semibold text-white">Vehicle Types</h2>
@@ -417,14 +431,11 @@ const VehicleTypesTab = () => {
         </button>
       </div>
 
-      {error && (
-        <p
-          role="alert"
-          className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-300"
-        >
-          {error}
-        </p>
-      )}
+      <FailurePopup
+        message={error}
+        placement="toast"
+        onDismiss={() => setError("")}
+      />
 
       <DataTable
         data={filteredVehicleTypes}
@@ -467,11 +478,10 @@ const VehicleTypesTab = () => {
                 Add Vehicle Type
               </h3>
             </div>
-            {createError && (
-              <p role="alert" className="text-sm text-rose-300">
-                {createError}
-              </p>
-            )}
+            <FailurePopup
+              message={createError}
+              onDismiss={() => setCreateError("")}
+            />
             <label className="block space-y-1.5 text-sm text-slate-300">
               Name
               <input
@@ -524,7 +534,11 @@ const VehicleTypesTab = () => {
                 disabled={isCreating}
                 className="rounded-lg cursor-pointer bg-linear-to-br from-violet-500 to-blue-500 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-50"
               >
-                {isCreating ? "Creating..." : "Create"}
+                {isCreating ? (
+                  <Loader label="Creating..." size="sm" inline />
+                ) : (
+                  "Create"
+                )}
               </button>
             </div>
           </form>
@@ -603,31 +617,12 @@ const VehicleTypesTab = () => {
                   View and edit details for {selectedVehicleType.name}.
                 </p>
                 {isDetailsLoading ? (
-                  <div
-                    className="space-y-4"
-                    aria-label="Loading vehicle type details"
-                  >
-                    <div className="h-14 animate-pulse rounded-xl bg-slate-800/70" />
-                    <div className="h-24 animate-pulse rounded-xl bg-slate-800/70" />
-                    <div className="h-14 animate-pulse rounded-xl bg-slate-800/70" />
-                  </div>
+                  <Loader label="Loading vehicle type details..." />
                 ) : detailsError ? (
-                  <p
-                    role="alert"
-                    className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-300"
-                  >
-                    {detailsError}
-                  </p>
+                  <FailurePopup message={detailsError} />
                 ) : (
                   <>
-                    {saveError && (
-                      <p
-                        role="alert"
-                        className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-300"
-                      >
-                        {saveError}
-                      </p>
-                    )}
+                    <FailurePopup message={saveError} />
                     <label className="block text-xs font-medium uppercase tracking-wider text-slate-500">
                       Name
                       <input
@@ -701,7 +696,11 @@ const VehicleTypesTab = () => {
                   }
                   className="rounded-lg bg-indigo-600 cursor-pointer px-4 py-2 text-sm font-medium text-white transition hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  {isUpdating ? "Saving..." : "Save Changes"}
+                  {isUpdating ? (
+                    <Loader label="Saving..." size="sm" inline />
+                  ) : (
+                    "Save Changes"
+                  )}
                 </button>
               </footer>
             </form>

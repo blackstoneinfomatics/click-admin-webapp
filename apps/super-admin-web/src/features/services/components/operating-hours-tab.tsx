@@ -6,6 +6,7 @@ import {
     type WeeklyWorkingSchedule,
     type DailyWorkingHours,
 } from "@click-bike-service/api";
+import Loader from "@/components/shared/loader";
 
 import {
     WEEKDAYS,
@@ -145,8 +146,8 @@ export function OperatingHoursTab({
     if (loading) {
         return (
             <section className="rounded-2xl border border-slate-800 bg-[#111827] p-5">
-                <div className="flex h-40 items-center justify-center text-sm text-slate-400">
-                    Loading operating hours...
+                <div className="flex h-40 items-center justify-center">
+                    <Loader label="Loading operating hours..." />
                 </div>
             </section>
         );
@@ -167,7 +168,11 @@ export function OperatingHoursTab({
                     disabled={saving}
                     className="rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-500 disabled:opacity-50"
                 >
-                    {saving ? "Saving..." : "Save Operating Hours"}
+                    {saving ? (
+                        <Loader label="Saving..." size="sm" inline />
+                    ) : (
+                        "Save Operating Hours"
+                    )}
                 </button>
             </div>
 

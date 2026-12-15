@@ -22,6 +22,7 @@ import {
 import type { ServiceAreaEditTab } from "@/features/services/types";
 import type { ServiceAreaFormValues } from "@/app/services/_types/service.types";
 import { normalizeWeeklySchedule } from "@/features/services/constants";
+import Loader from "@/components/shared/loader";
 
 function getHttpStatus(e: any): number | undefined {
     return e?.status ?? e?.statusCode ?? e?.response?.status;
@@ -230,8 +231,8 @@ export default function EditServicePage() {
 
     if (loading) {
         return (
-            <div className="flex min-h-75 items-center justify-center text-sm text-slate-400">
-                Loading service area...
+            <div className="flex min-h-75 items-center justify-center">
+                <Loader label="Loading service area..." />
             </div>
         );
     }
@@ -287,7 +288,11 @@ export default function EditServicePage() {
                             disabled={saving}
                             className="rounded-lg bg-indigo-600 px-6 py-2.5 text-sm font-semibold text-white hover:bg-indigo-500 disabled:opacity-50"
                         >
-                            {saving ? "Saving..." : "Save Basic Information"}
+                            {saving ? (
+                                <Loader label="Saving..." size="sm" inline />
+                            ) : (
+                                "Save Basic Information"
+                            )}
                         </button>
                     </div>
 

@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import Loader from "@/components/shared/loader";
 
 export interface DataTableColumn<T> {
     key: string;
@@ -49,23 +50,25 @@ export function StatusToggle({
 }) {
     return (
         <div className="flex items-center justify-end gap-2">
-
-
-            <button
-                type="button"
-                role="switch"
-                aria-checked={isActive}
-                aria-label="Toggle status"
-                onClick={onToggle}
-                disabled={disabled || loading}
-                className={`relative h-6 w-11 shrink-0 cursor-pointer rounded-full transition disabled:cursor-not-allowed disabled:opacity-50 ${isActive ? "bg-linear-to-br from-violet-500 to-blue-500" : "bg-slate-600"
-                    }`}
-            >
-                <span
-                    className={`absolute top-1 h-4 w-4 rounded-full bg-white shadow transition ${isActive ? "left-6" : "left-1"
+            {loading ? (
+                <Loader label="Updating" size="xs" inline />
+            ) : (
+                <button
+                    type="button"
+                    role="switch"
+                    aria-checked={isActive}
+                    aria-label="Toggle status"
+                    onClick={onToggle}
+                    disabled={disabled}
+                    className={`relative h-6 w-11 shrink-0 cursor-pointer rounded-full transition disabled:cursor-not-allowed disabled:opacity-50 ${isActive ? "bg-linear-to-br from-violet-500 to-blue-500" : "bg-slate-600"
                         }`}
-                />
-            </button>
+                >
+                    <span
+                        className={`absolute top-1 h-4 w-4 rounded-full bg-white shadow transition ${isActive ? "left-6" : "left-1"
+                            }`}
+                    />
+                </button>
+            )}
         </div>
     );
 }
@@ -129,8 +132,10 @@ export default function DataTable<T>({
                     <tbody className="divide-y divide-slate-800">
                         {loading ? (
                             <tr>
-                                <td colSpan={columns.length} className="px-5 py-12 text-center text-slate-400">
-                                    Loading...
+                                <td colSpan={columns.length} className="px-5 py-12 text-slate-400">
+                                    <div className="flex justify-center">
+                                        <Loader label="Loading..." size="sm" inline />
+                                    </div>
                                 </td>
                             </tr>
                         ) : data.length === 0 ? (

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { serviceAreaService, type WeeklyWorkingSchedule } from "@click-bike-service/api";
+import Loader from "@/components/shared/loader";
 
 import { WEEKDAYS, fromAnyOperatingHours } from "../constants";
 
@@ -67,8 +68,8 @@ export function OperatingHoursTabView({
     if (loading) {
         return (
             <section className="rounded-2xl border border-slate-800 bg-[#111827] p-5">
-                <div className="flex h-40 items-center justify-center text-sm text-slate-400">
-                    Loading operating hours...
+                <div className="flex h-40 items-center justify-center">
+                    <Loader label="Loading operating hours..." />
                 </div>
             </section>
         );

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import ActionMenu from "@/components/shared/action-menu";
+import Loader from "@/components/shared/loader";
 import { StatusToggle } from "@/components/common/data-table/DataTable";
 import {
   vehicleDocumentTypeService,
@@ -259,7 +260,9 @@ export function VehicleDocumentationTab() {
             {loading ? (
               <tr>
                 <td colSpan={7} className="px-4 py-10 text-center text-slate-400">
-                  Loading document types...
+                  <div className="flex justify-center">
+                    <Loader label="Loading document types..." size="sm" inline />
+                  </div>
                 </td>
               </tr>
             ) : items.length === 0 ? (
@@ -318,17 +321,20 @@ export function VehicleDocumentationTab() {
                     </td>
                     <td className="px-4 py-3 text-right">
                       <div className="flex justify-end">
-                        <ActionMenu
-                          items={[
-                            { label: "Edit", onClick: () => openEdit(r) },
-                            {
-                              label: deletingId === r.id ? "Deleting..." : "Delete",
-                              onClick: () => handleDelete(r.id),
-                              danger: true,
-                              disabled: deletingId === r.id,
-                            },
-                          ]}
-                        />
+                        {deletingId === r.id ? (
+                          <Loader label="Deleting..." size="sm" inline />
+                        ) : (
+                          <ActionMenu
+                            items={[
+                              { label: "Edit", onClick: () => openEdit(r) },
+                              {
+                                label: "Delete",
+                                onClick: () => handleDelete(r.id),
+                                danger: true,
+                              },
+                            ]}
+                          />
+                        )}
                       </div>
                     </td>
                   </tr>

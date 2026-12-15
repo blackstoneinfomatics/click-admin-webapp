@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Loader from "@/components/shared/loader";
 import {
     vehicleMakeService,
     type VehicleMake,
@@ -182,7 +183,13 @@ export function VehicleMakeFormModal({
                     </button>
                     <button type="button" onClick={handleSubmit} disabled={saving}
                         className="rounded-lg bg-indigo-600 px-5 py-2 text-sm font-semibold text-white hover:bg-indigo-500 disabled:opacity-50">
-                        {saving ? "Saving..." : isEdit ? "Update Make" : "Create Make"}
+                        {saving ? (
+                            <Loader label="Saving..." size="sm" inline />
+                        ) : isEdit ? (
+                            "Update Make"
+                        ) : (
+                            "Create Make"
+                        )}
                     </button>
                 </div>
             </div>

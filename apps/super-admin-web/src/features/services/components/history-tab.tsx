@@ -9,6 +9,7 @@ import {
     type ServicePoint,
 } from "@click-bike-service/api";
 
+import Loader from "@/components/shared/loader";
 import { formatDate } from "../utils/format";
 import { parseServicePointsFromBoundary } from "../utils/boundary";
 
@@ -17,8 +18,8 @@ const ServiceAreaMap = dynamic(
     {
         ssr: false,
         loading: () => (
-            <div className="flex h-130 items-center justify-center rounded-xl bg-slate-800 text-sm text-slate-400">
-                Loading map...
+            <div className="flex h-130 items-center justify-center rounded-xl bg-slate-800">
+                <Loader label="Loading map..." />
             </div>
         ),
     }
@@ -126,8 +127,10 @@ export function HistoryTab({ serviceId }: { serviceId: string }) {
                     <tbody className="divide-y divide-slate-800">
                         {loading ? (
                             <tr>
-                                <td colSpan={5} className="px-4 py-10 text-center text-slate-400">
-                                    Loading history...
+                                <td colSpan={5} className="px-4 py-10 text-slate-400">
+                                    <div className="flex justify-center">
+                                        <Loader label="Loading history..." size="sm" inline />
+                                    </div>
                                 </td>
                             </tr>
                         ) : versions.length === 0 ? (
@@ -221,8 +224,8 @@ export function HistoryTab({ serviceId }: { serviceId: string }) {
 
                         <div className="max-h-[70vh] overflow-y-auto p-5">
                             {detailLoading ? (
-                                <div className="flex h-40 items-center justify-center text-sm text-slate-400">
-                                    Loading version...
+                                <div className="flex h-40 items-center justify-center">
+                                    <Loader label="Loading version..." />
                                 </div>
                             ) : detailError ? (
                                 <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-300">

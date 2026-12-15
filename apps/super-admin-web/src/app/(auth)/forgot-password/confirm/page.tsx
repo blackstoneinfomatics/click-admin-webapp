@@ -5,6 +5,7 @@ import { Suspense, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useAuth } from "@/providers/auth-provider";
+import Loader from "@/components/shared/loader";
 
 function ResetPasswordForm() {
     const searchParams = useSearchParams();
@@ -210,7 +211,11 @@ function ResetPasswordForm() {
                                 disabled={loading || !token}
                                 className="w-full rounded-xl bg-[#7775c9] px-5 py-3.5 text-sm font-semibold text-white shadow-lg shadow-[#7775c9]/20 transition hover:bg-[#625fb5] disabled:cursor-not-allowed disabled:opacity-60"
                             >
-                                {loading ? "Resetting..." : "Reset Password"}
+                                {loading ? (
+                                    <Loader label="Resetting..." size="sm" inline />
+                                ) : (
+                                    "Reset Password"
+                                )}
                             </button>
                         </form>
                     )}
@@ -236,7 +241,7 @@ export default function ResetPasswordPage() {
         <Suspense
             fallback={
                 <main className="flex min-h-dvh items-center justify-center bg-white">
-                    <p className="text-sm text-gray-500">Loading...</p>
+                    <Loader label="Loading reset form..." />
                 </main>
             }
         >

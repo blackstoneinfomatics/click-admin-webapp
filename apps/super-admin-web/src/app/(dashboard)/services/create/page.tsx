@@ -10,6 +10,7 @@ import {
     getCitiesOfState,
 } from "@countrystatecity/countries-browser";
 
+import Loader from "@/components/shared/loader";
 import type { SelectedMapPlace } from "@/components/common/service-map/ServiceAreaMap";
 import {
     ServiceAreaFormValues,
@@ -35,8 +36,8 @@ const ServiceAreaMap = dynamic(
     {
         ssr: false,
         loading: () => (
-            <div className="flex h-130 items-center justify-center rounded-2xl border border-slate-800 bg-[#111B2D] text-sm text-slate-400">
-                Loading map...
+            <div className="flex h-130 items-center justify-center rounded-2xl border border-slate-800 bg-[#111B2D]">
+                <Loader label="Loading map..." />
             </div>
         ),
     }
@@ -320,7 +321,11 @@ export default function CreateServiceAreaPage() {
                             disabled={saving}
                             className="rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-50"
                         >
-                            {saving ? "Saving..." : "Create Service Area"}
+                            {saving ? (
+                                <Loader label="Saving..." size="sm" inline />
+                            ) : (
+                                "Create Service Area"
+                            )}
                         </button>
                     </div>
                 </div>
@@ -351,11 +356,16 @@ export default function CreateServiceAreaPage() {
                                 required
                                 disabled={loadingOptions.countries}
                             >
-                                <option value="">{loadingOptions.countries ? "Loading..." : "Select Country"}</option>
+                                <option value="">Select Country</option>
                                 {countries.map((c) => (
                                     <option key={c.iso2} value={c.iso2}>{c.name}</option>
                                 ))}
                             </select>
+                            {loadingOptions.countries && (
+                                <div className="mt-1">
+                                    <Loader label="Loading countries..." size="sm" inline />
+                                </div>
+                            )}
                         </label>
 
                         <InputField label="Country Code (ISO)" value={form.countryCode} onChange={() => { }} readOnly placeholder="IN" required />
@@ -369,11 +379,16 @@ export default function CreateServiceAreaPage() {
                                 required
                                 disabled={!form.countryCode || loadingOptions.states}
                             >
-                                <option value="">{loadingOptions.states ? "Loading..." : "Select State"}</option>
+                                <option value="">Select State</option>
                                 {states.map((s) => (
                                     <option key={s.iso2} value={s.iso2}>{s.name}</option>
                                 ))}
                             </select>
+                            {loadingOptions.states && (
+                                <div className="mt-1">
+                                    <Loader label="Loading states..." size="sm" inline />
+                                </div>
+                            )}
                         </label>
 
                         <InputField label="State Code (ISO)" value={form.stateCode} onChange={() => { }} readOnly placeholder="TN" required />
@@ -387,11 +402,16 @@ export default function CreateServiceAreaPage() {
                                 required
                                 disabled={!form.stateCode || loadingOptions.cities}
                             >
-                                <option value="">{loadingOptions.cities ? "Loading..." : "Select City/District"}</option>
+                                <option value="">Select City/District</option>
                                 {cities.map((c) => (
                                     <option key={c.name} value={c.name}>{c.name}</option>
                                 ))}
                             </select>
+                            {loadingOptions.cities && (
+                                <div className="mt-1">
+                                    <Loader label="Loading cities..." size="sm" inline />
+                                </div>
+                            )}
                         </label>
 
                         <div className="block">
@@ -517,7 +537,11 @@ export default function CreateServiceAreaPage() {
                         Cancel
                     </Link>
                     <button type="submit" disabled={saving} className="rounded-xl bg-indigo-600 px-6 py-3 text-sm font-medium text-white transition hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-50">
-                        {saving ? "Saving..." : "Create Service Area"}
+                        {saving ? (
+                            <Loader label="Saving..." size="sm" inline />
+                        ) : (
+                            "Create Service Area"
+                        )}
                     </button>
                 </div>
             </form>

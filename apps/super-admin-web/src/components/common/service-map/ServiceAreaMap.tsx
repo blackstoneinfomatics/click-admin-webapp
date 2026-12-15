@@ -7,6 +7,7 @@ import {
 import L from "leaflet";
 import type { ServiceMapPoint, ServicePoint } from "@click-bike-service/api";
 import type { Dispatch, SetStateAction } from "react";
+import Loader from "@/components/shared/loader";
 import "leaflet/dist/leaflet.css";
 
 export interface ServiceMapLocation {
@@ -197,7 +198,11 @@ function PlaceSearch({ onPlaceSelect, hidden }: { onPlaceSelect: (p: SelectedMap
                     placeholder="Search city, area or street..."
                     style={{ width: "100%", border: 0, outline: "none", padding: "12px 14px", fontSize: 14, color: "#111827", borderRadius: 10 }}
                 />
-                {loading && <div style={{ padding: 12, fontSize: 12, color: "#6b7280" }}>...</div>}
+                {loading && (
+                    <div style={{ padding: 8 }}>
+                        <Loader label="Searching..." size="sm" inline />
+                    </div>
+                )}
             </div>
             {results.length > 0 && (
                 <div style={{ marginTop: 6, background: "#fff", borderRadius: 10, boxShadow: "0 2px 12px rgba(0,0,0,.2)" }}>

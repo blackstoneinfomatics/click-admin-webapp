@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Loader from "@/components/shared/loader";
 
 export function DeleteDangerZone({
     serviceName,
@@ -63,7 +64,11 @@ export function DeleteDangerZone({
                                 disabled={deleting}
                                 className="rounded-lg bg-rose-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-rose-500 disabled:opacity-50"
                             >
-                                {deleting ? "Deleting..." : "Yes, Delete Service Area"}
+                                {deleting ? (
+                                    <Loader label="Deleting..." size="sm" inline />
+                                ) : (
+                                    "Yes, Delete Service Area"
+                                )}
                             </button>
                         </div>
                     </div>

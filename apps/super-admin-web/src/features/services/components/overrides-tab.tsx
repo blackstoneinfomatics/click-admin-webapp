@@ -6,6 +6,7 @@ import {
     type ServiceAreaOverride,
 } from "@click-bike-service/api";
 import ActionMenu from "@/components/shared/action-menu";
+import Loader from "@/components/shared/loader";
 import { formatClosureDateTime } from "../utils/datetime";
 import { OverrideFormModal } from "./override-form-modal";
 
@@ -214,8 +215,10 @@ export function OverridesTab({ serviceId }: { serviceId: string }) {
                     <tbody className="divide-y divide-slate-800">
                         {loading ? (
                             <tr>
-                                <td colSpan={6} className="px-4 py-10 text-center text-slate-400">
-                                    Loading overrides...
+                                <td colSpan={6} className="px-4 py-10 text-slate-400">
+                                    <div className="flex justify-center">
+                                        <Loader label="Loading overrides..." size="sm" inline />
+                                    </div>
                                 </td>
                             </tr>
                         ) : filtered.length === 0 ? (
@@ -252,20 +255,23 @@ export function OverridesTab({ serviceId }: { serviceId: string }) {
                                     </td>
                                     <td className="px-4 py-3 text-right">
                                         <div className="flex justify-end">
-                                            <ActionMenu
-                                                items={[
-                                                    {
-                                                        label: "Edit",
-                                                        onClick: () => openEdit(c),
-                                                    },
-                                                    {
-                                                        label: deletingId === c.id ? "Deleting..." : "Delete",
-                                                        onClick: () => handleDelete(c.id),
-                                                        danger: true,
-                                                        disabled: deletingId === c.id,
-                                                    },
-                                                ]}
-                                            />
+                                            {deletingId === c.id ? (
+                                                <Loader label="Deleting..." size="sm" inline />
+                                            ) : (
+                                                <ActionMenu
+                                                    items={[
+                                                        {
+                                                            label: "Edit",
+                                                            onClick: () => openEdit(c),
+                                                        },
+                                                        {
+                                                            label: "Delete",
+                                                            onClick: () => handleDelete(c.id),
+                                                            danger: true,
+                                                        },
+                                                    ]}
+                                                />
+                                            )}
                                         </div>
                                     </td>
                                 </tr>

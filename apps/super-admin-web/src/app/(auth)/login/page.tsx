@@ -5,6 +5,7 @@ import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/providers/auth-provider";
+import Loader from "@/components/shared/loader";
 
 export default function LoginPage() {
     const router = useRouter();
@@ -216,7 +217,15 @@ export default function LoginPage() {
                             disabled={submitting || loading}
                             className="flex h-12 w-full items-center justify-center rounded-lg bg-gradient-to-r from-[#999cf4] to-[#777eea] text-sm font-bold text-white shadow-lg shadow-violet-200 transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-60"
                         >
-                            {submitting ? "Signing In..." : "Sign In"}
+                            {submitting || loading ? (
+                                <Loader
+                                    label={submitting ? "Signing In..." : "Checking session..."}
+                                    size="sm"
+                                    inline
+                                />
+                            ) : (
+                                "Sign In"
+                            )}
                         </button>
                     </form>
                 </div>

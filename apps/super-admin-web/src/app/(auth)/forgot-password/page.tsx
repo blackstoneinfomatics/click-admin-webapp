@@ -4,6 +4,7 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useAuth } from "@/providers/auth-provider";
+import Loader from "@/components/shared/loader";
 
 export default function ForgotPasswordPage() {
     const { forgotPassword } = useAuth();
@@ -167,7 +168,11 @@ export default function ForgotPasswordPage() {
                             disabled={loading}
                             className="w-full rounded-xl bg-[#7775c9] px-5 py-3.5 text-sm font-semibold text-white shadow-lg shadow-[#7775c9]/20 transition hover:bg-[#625fb5] disabled:cursor-not-allowed disabled:opacity-60"
                         >
-                            {loading ? "Sending..." : "Send Reset Link"}
+                            {loading ? (
+                                <Loader label="Sending..." size="sm" inline />
+                            ) : (
+                                "Send Reset Link"
+                            )}
                         </button>
                     </form>
 

@@ -4,6 +4,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/providers/auth-provider";
+import Loader from "@/components/shared/loader";
 import {
     authService,
     userService,
@@ -284,8 +285,8 @@ export default function ProfilePage() {
 
     if (loading) {
         return (
-            <div className="p-8 text-center text-slate-400">
-                Loading profile...
+            <div className="flex justify-center p-8">
+                <Loader label="Loading profile..." />
             </div>
         );
     }
@@ -512,7 +513,11 @@ export default function ProfilePage() {
                                 disabled={saving}
                                 className="rounded-lg bg-indigo-600 px-6 py-2.5 text-sm font-semibold text-white shadow-lg shadow-indigo-600/20 transition hover:bg-indigo-500 disabled:opacity-50"
                             >
-                                {saving ? "Saving..." : "Save Profile"}
+                                {saving ? (
+                                    <Loader label="Saving profile..." size="sm" inline />
+                                ) : (
+                                    "Save Profile"
+                                )}
                             </button>
                         </div>
                     </form>
@@ -638,9 +643,11 @@ export default function ProfilePage() {
                                                 disabled={passwordSaving}
                                                 className="rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-500 disabled:opacity-50"
                                             >
-                                                {passwordSaving
-                                                    ? "Changing..."
-                                                    : "Change Password"}
+                                                {passwordSaving ? (
+                                                    <Loader label="Changing password..." size="sm" inline />
+                                                ) : (
+                                                    "Change Password"
+                                                )}
                                             </button>
                                         </div>
                                     </form>

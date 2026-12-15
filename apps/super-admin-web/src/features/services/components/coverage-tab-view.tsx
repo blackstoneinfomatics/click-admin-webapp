@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useState } from "react";
+import Loader from "@/components/shared/loader";
 import type { ServiceAreaRecord, ServicePoint } from "@click-bike-service/api";
 
 const ServiceAreaMap = dynamic(
@@ -9,8 +10,8 @@ const ServiceAreaMap = dynamic(
     {
         ssr: false,
         loading: () => (
-            <div className="flex h-130 items-center justify-center rounded-xl bg-slate-800 text-sm text-slate-400">
-                Loading map...
+            <div className="flex h-130 items-center justify-center rounded-xl bg-slate-800">
+                <Loader label="Loading map..." />
             </div>
         ),
     }

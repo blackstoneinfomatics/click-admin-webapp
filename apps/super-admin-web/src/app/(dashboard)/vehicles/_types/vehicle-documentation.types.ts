@@ -10,3 +10,4 @@ export type {
 // Keep these local aliases for UI readability
 export type DocAppliesTo = "DRIVER" | "RIDER" | "BOTH";
 export type AllowedFileType = "pdf" | "jpg" | "jpeg" | "png" | "webp";
+export type DocStatus = "ACTIVE" | "INACTIVE";

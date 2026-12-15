@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useState } from "react";
+import Loader from "@/components/shared/loader";
 import type { ServicePoint } from "@click-bike-service/api";
 import type { ServiceAreaFormValues } from "@/app/services/_types/service.types";
 import { validateServicePoints } from "../utils/boundary";
@@ -11,8 +12,8 @@ const ServiceAreaMap = dynamic(
     {
         ssr: false,
         loading: () => (
-            <div className="flex h-130 items-center justify-center rounded-xl bg-slate-800 text-sm text-slate-400">
-                Loading map...
+            <div className="flex h-130 items-center justify-center rounded-xl bg-slate-800">
+                <Loader label="Loading map..." />
             </div>
         ),
     }
@@ -77,7 +78,11 @@ export function CoverageTabEdit({
                     disabled={!canSave}
                     className="rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-500 disabled:opacity-50"
                 >
-                    {savingCoverage ? "Saving..." : "Save Coverage"}
+                    {savingCoverage ? (
+                        <Loader label="Saving coverage..." size="sm" inline />
+                    ) : (
+                        "Save Coverage"
+                    )}
                 </button>
             </div>
 

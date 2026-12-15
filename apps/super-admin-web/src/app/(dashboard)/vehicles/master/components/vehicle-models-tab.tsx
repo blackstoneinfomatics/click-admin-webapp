@@ -2,11 +2,12 @@
 
 import { useCallback, useEffect, useState } from "react";
 import ActionMenu from "@/components/shared/action-menu";
+import Loader from "@/components/shared/loader";
 import { StatusToggle } from "@/components/common/data-table/DataTable";
 import {
     vehicleModelService,
     vehicleMakeService,
-
+    vehiclesService,
     type VehicleModel,
     type VehicleMasterStatus,
 } from "@click-bike-service/api";
@@ -60,7 +61,7 @@ export function VehicleModelsTab() {
             try {
                 const [makesRes, typesRes] = await Promise.all([
                     vehicleMakeService.list({ limit: 100 }),
-                    vehicleTypeService.list({ limit: 100 }),
+                    vehiclesService.listTypes({ limit: 100 }),
                 ]);
                 if (cancelled) return;
                 setMakes(
@@ -291,8 +292,10 @@ export function VehicleModelsTab() {
                     <tbody className="divide-y divide-slate-800">
                         {loading ? (
                             <tr>
-                                <td colSpan={7} className="px-4 py-10 text-center text-slate-400">
-                                    Loading vehicle models...
+                                <td colSpan={7} className="px-4 py-10 text-slate-400">
+                                    <div className="flex justify-center">
+                                        <Loader label="Loading vehicle models..." size="sm" inline />
+                                    </div>
                                 </td>
                             </tr>
                         ) : items.length === 0 ? (
@@ -339,10 +342,14 @@ export function VehicleModelsTab() {
                                         </td>
                                         <td className="px-4 py-3 text-right">
                                             <div className="flex justify-end">
-                                                <ActionMenu items={[
-                                                    { label: "Edit", onClick: () => openEdit(r) },
-                                                    { label: deletingId === r.id ? "Deleting..." : "Delete", onClick: () => handleDelete(r.id), danger: true, disabled: deletingId === r.id },
-                                                ]} />
+                                                {deletingId === r.id ? (
+                                                    <Loader label="Deleting..." size="sm" inline />
+                                                ) : (
+                                                    <ActionMenu items={[
+                                                        { label: "Edit", onClick: () => openEdit(r) },
+                                                        { label: "Delete", onClick: () => handleDelete(r.id), danger: true },
+                                                    ]} />
+                                                )}
                                             </div>
                                         </td>
                                     </tr>

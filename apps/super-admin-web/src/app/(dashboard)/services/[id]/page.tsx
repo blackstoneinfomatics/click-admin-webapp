@@ -17,6 +17,7 @@ import { parseServicePointsFromBoundary } from "@/features/services/utils/bounda
 import type { ServiceAreaViewTab } from "@/features/services/types";
 import { normalizeWeeklySchedule } from "@/features/services/constants";
 import { OverridesTab } from "@/features/services/components/overrides-tab";
+import Loader from "@/components/shared/loader";
 
 export default function ViewServiceAreaPage() {
     const params = useParams<{ id: string }>();
@@ -60,8 +61,8 @@ export default function ViewServiceAreaPage() {
 
     if (loading) {
         return (
-            <div className="flex min-h-75 items-center justify-center text-sm text-slate-400">
-                Loading service area...
+            <div className="flex min-h-75 items-center justify-center">
+                <Loader label="Loading service area..." />
             </div>
         );
     }

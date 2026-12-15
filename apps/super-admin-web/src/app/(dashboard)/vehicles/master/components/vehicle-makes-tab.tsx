@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import ActionMenu from "@/components/shared/action-menu";
+import Loader from "@/components/shared/loader";
 import { StatusToggle } from "@/components/common/data-table/DataTable";
 import {
     vehicleMakeService,
@@ -201,7 +202,7 @@ export function VehicleMakesTab() {
                     </thead>
                     <tbody className="divide-y divide-slate-800">
                         {loading ? (
-                            <tr><td colSpan={5} className="px-4 py-10 text-center text-slate-400">Loading vehicle makes...</td></tr>
+                            <tr><td colSpan={5} className="px-4 py-10 text-slate-400"><div className="flex justify-center"><Loader label="Loading vehicle makes..." size="sm" inline /></div></td></tr>
                         ) : items.length === 0 ? (
                             <tr><td colSpan={5} className="px-4 py-10 text-center text-slate-500">
                                 {hasActiveFilters ? "No vehicle makes match your filters." : 'No vehicle makes yet. Click "Create Make".'}
@@ -230,10 +231,14 @@ export function VehicleMakesTab() {
                                         </td>
                                         <td className="px-4 py-3 text-right">
                                             <div className="flex justify-end">
-                                                <ActionMenu items={[
-                                                    { label: "Edit", onClick: () => openEdit(r) },
-                                                    { label: deletingId === r.id ? "Deleting..." : "Delete", onClick: () => handleDelete(r.id), danger: true, disabled: deletingId === r.id },
-                                                ]} />
+                                                {deletingId === r.id ? (
+                                                    <Loader label="Deleting..." size="sm" inline />
+                                                ) : (
+                                                    <ActionMenu items={[
+                                                        { label: "Edit", onClick: () => openEdit(r) },
+                                                        { label: "Delete", onClick: () => handleDelete(r.id), danger: true },
+                                                    ]} />
+                                                )}
                                             </div>
                                         </td>
                                     </tr>
