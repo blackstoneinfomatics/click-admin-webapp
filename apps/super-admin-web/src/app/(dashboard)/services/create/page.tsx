@@ -17,7 +17,6 @@ import {
     DEFAULT_SERVICE_AREA_FORM,
 } from "@/app/services/_types/service.types";
 import {
-    apiClient,
     serviceAreaService,
     type ServicePoint,
     type WeeklyWorkingSchedule,
@@ -29,7 +28,10 @@ import {
     buildDefaultSchedule,
     toOperatingHoursArray,
 } from "@/features/services/constants";
-import { buildBoundaryPayload, validateServicePoints } from "@/features/services/utils/boundary";
+import {
+    buildBoundaryPayload,
+    validateServicePoints,
+} from "@/features/services/utils/boundary";
 
 const ServiceAreaMap = dynamic(
     () => import("@/components/common/service-map/ServiceAreaMap"),
@@ -70,7 +72,8 @@ function InputField({
                 placeholder={placeholder}
                 required={required}
                 readOnly={readOnly}
-                className={`h-11 w-full rounded-xl border border-slate-700 bg-[#0C1321] px-3.5 text-sm text-white outline-none transition placeholder:text-slate-500 focus:border-indigo-500 ${readOnly ? "cursor-not-allowed opacity-70" : ""}`}
+                className={`h-11 w-full rounded-xl border border-slate-700 bg-[#0C1321] px-3.5 text-sm text-white outline-none transition placeholder:text-slate-500 focus:border-indigo-500 ${readOnly ? "cursor-not-allowed opacity-70" : ""
+                    }`}
             />
         </label>
     );
@@ -99,7 +102,6 @@ export default function CreateServiceAreaPage() {
 
     const [selectedPlace, setSelectedPlace] = useState<SelectedMapPlace | null>(null);
 
-    // NEW: service points are polygons now
     const [servicePoints, setServicePoints] = useState<ServicePoint[]>([]);
     const [activeServicePointId, setActiveServicePointId] = useState<string | null>(null);
 
@@ -207,13 +209,13 @@ export default function CreateServiceAreaPage() {
         if (!form.city.trim()) return "City is required.";
         if (!selectedPlace) return "Please search and select a location on the map.";
 
-        // Service points are polygons now — validate each has ≥3 vertices and a name
         const spValidation = validateServicePoints(servicePoints);
         if (!spValidation.valid) {
             const msg = spValidation.issues
                 .map((i) => {
                     if (i.reason === "UNNAMED") return `${i.label}: missing name`;
-                    if (i.reason === "TOO_FEW_VERTICES") return `${i.label}: needs at least 3 vertices`;
+                    if (i.reason === "TOO_FEW_VERTICES")
+                        return `${i.label}: needs at least 3 vertices`;
                     return `${i.label}: ${i.reason}`;
                 })
                 .join("; ");
@@ -265,11 +267,8 @@ export default function CreateServiceAreaPage() {
                 boundary,
             };
 
-            const created = await apiClient.post<{
-                success: boolean;
-                data: { id: string };
-            }>("/service-areas", payload);
-
+            // ✅ Uses SERVICE_AREA_ENDPOINTS.CREATE → /admin/service-areas
+            const created = await serviceAreaService.create(payload);
             const newId = created?.data?.id;
 
             if (!form.is24x7 && newId) {
@@ -284,7 +283,9 @@ export default function CreateServiceAreaPage() {
         } catch (saveError: any) {
             console.error("Create failed:", saveError);
             const status =
-                saveError?.status ?? saveError?.statusCode ?? saveError?.response?.status;
+                saveError?.status ??
+                saveError?.statusCode ??
+                saveError?.response?.status;
             if (status === 429) {
                 setError("Too many creation requests. Please wait a minute and try again.");
             } else {
@@ -303,17 +304,24 @@ export default function CreateServiceAreaPage() {
                 <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                     <div>
                         <div className="mb-2 flex items-center gap-2 text-sm text-slate-400">
-                            <Link href="/services" className="transition hover:text-white">Service Areas</Link>
+                            <Link href="/services" className="transition hover:text-white">
+                                Service Areas
+                            </Link>
                             <span>/</span>
                             <span className="text-slate-200">Create</span>
                         </div>
-                        <h1 className="text-2xl font-semibold tracking-tight">Create Service Area</h1>
+                        <h1 className="text-2xl font-semibold tracking-tight">
+                            Create Service Area
+                        </h1>
                         <p className="mt-1 text-sm text-slate-400">
                             Define the service area details and coverage boundary.
                         </p>
                     </div>
                     <div className="flex items-center gap-3">
-                        <Link href="/services" className="rounded-xl border border-slate-700 px-4 py-2.5 text-sm font-medium text-slate-300 transition hover:bg-slate-800">
+                        <Link
+                            href="/services"
+                            className="rounded-xl border border-slate-700 px-4 py-2.5 text-sm font-medium text-slate-300 transition hover:bg-slate-800"
+                        >
                             Cancel
                         </Link>
                         <button
@@ -331,7 +339,10 @@ export default function CreateServiceAreaPage() {
                 </div>
 
                 {error && (
-                    <div role="alert" className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-300">
+                    <div
+                        role="alert"
+                        className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-300"
+                    >
                         {error}
                     </div>
                 )}
@@ -339,16 +350,26 @@ export default function CreateServiceAreaPage() {
                 <section className="rounded-2xl border border-slate-800 bg-[#111B2D] p-5 sm:p-6">
                     <div className="mb-5">
                         <h2 className="text-lg font-semibold">Basic Information</h2>
-                        <p className="mt-1 text-sm text-slate-400">Enter the service area identity and location.</p>
+                        <p className="mt-1 text-sm text-slate-400">
+                            Enter the service area identity and location.
+                        </p>
                     </div>
 
                     <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
                         <div className="md:col-span-2">
-                            <InputField label="Service Area Name" value={form.name} onChange={(value) => updateField("name", value)} placeholder="Example: Trichy Central" required />
+                            <InputField
+                                label="Service Area Name"
+                                value={form.name}
+                                onChange={(value) => updateField("name", value)}
+                                placeholder="Example: Trichy Central"
+                                required
+                            />
                         </div>
 
                         <label className="block">
-                            <span className="mb-2 block text-sm font-medium text-slate-300">Country <span className="ml-1 text-rose-400">*</span></span>
+                            <span className="mb-2 block text-sm font-medium text-slate-300">
+                                Country <span className="ml-1 text-rose-400">*</span>
+                            </span>
                             <select
                                 value={form.countryCode}
                                 onChange={(e) => handleCountryChange(e.target.value)}
@@ -356,9 +377,13 @@ export default function CreateServiceAreaPage() {
                                 required
                                 disabled={loadingOptions.countries}
                             >
-                                <option value="">Select Country</option>
+                                <option value="">
+                                    {loadingOptions.countries ? "Loading..." : "Select Country"}
+                                </option>
                                 {countries.map((c) => (
-                                    <option key={c.iso2} value={c.iso2}>{c.name}</option>
+                                    <option key={c.iso2} value={c.iso2}>
+                                        {c.name}
+                                    </option>
                                 ))}
                             </select>
                             {loadingOptions.countries && (
@@ -368,10 +393,19 @@ export default function CreateServiceAreaPage() {
                             )}
                         </label>
 
-                        <InputField label="Country Code (ISO)" value={form.countryCode} onChange={() => { }} readOnly placeholder="IN" required />
+                        <InputField
+                            label="Country Code (ISO)"
+                            value={form.countryCode}
+                            onChange={() => { }}
+                            readOnly
+                            placeholder="IN"
+                            required
+                        />
 
                         <label className="block">
-                            <span className="mb-2 block text-sm font-medium text-slate-300">State <span className="ml-1 text-rose-400">*</span></span>
+                            <span className="mb-2 block text-sm font-medium text-slate-300">
+                                State <span className="ml-1 text-rose-400">*</span>
+                            </span>
                             <select
                                 value={form.stateCode}
                                 onChange={(e) => handleStateChange(e.target.value)}
@@ -379,9 +413,13 @@ export default function CreateServiceAreaPage() {
                                 required
                                 disabled={!form.countryCode || loadingOptions.states}
                             >
-                                <option value="">Select State</option>
+                                <option value="">
+                                    {loadingOptions.states ? "Loading..." : "Select State"}
+                                </option>
                                 {states.map((s) => (
-                                    <option key={s.iso2} value={s.iso2}>{s.name}</option>
+                                    <option key={s.iso2} value={s.iso2}>
+                                        {s.name}
+                                    </option>
                                 ))}
                             </select>
                             {loadingOptions.states && (
@@ -391,10 +429,19 @@ export default function CreateServiceAreaPage() {
                             )}
                         </label>
 
-                        <InputField label="State Code (ISO)" value={form.stateCode} onChange={() => { }} readOnly placeholder="TN" required />
+                        <InputField
+                            label="State Code (ISO)"
+                            value={form.stateCode}
+                            onChange={() => { }}
+                            readOnly
+                            placeholder="TN"
+                            required
+                        />
 
                         <label className="block">
-                            <span className="mb-2 block text-sm font-medium text-slate-300">City / District <span className="ml-1 text-rose-400">*</span></span>
+                            <span className="mb-2 block text-sm font-medium text-slate-300">
+                                City / District <span className="ml-1 text-rose-400">*</span>
+                            </span>
                             <select
                                 value={form.city}
                                 onChange={(e) => updateField("city", e.target.value)}
@@ -402,9 +449,13 @@ export default function CreateServiceAreaPage() {
                                 required
                                 disabled={!form.stateCode || loadingOptions.cities}
                             >
-                                <option value="">Select City/District</option>
+                                <option value="">
+                                    {loadingOptions.cities ? "Loading..." : "Select City/District"}
+                                </option>
                                 {cities.map((c) => (
-                                    <option key={c.name} value={c.name}>{c.name}</option>
+                                    <option key={c.name} value={c.name}>
+                                        {c.name}
+                                    </option>
                                 ))}
                             </select>
                             {loadingOptions.cities && (
@@ -415,15 +466,23 @@ export default function CreateServiceAreaPage() {
                         </label>
 
                         <div className="block">
-                            <span className="mb-2 block text-sm font-medium text-slate-300">24/7 Service</span>
+                            <span className="mb-2 block text-sm font-medium text-slate-300">
+                                24/7 Service
+                            </span>
                             <div className="flex h-11 items-center justify-between rounded-xl border border-slate-700 bg-[#0C1321] px-3.5">
-                                <span className="text-sm text-slate-400">{form.is24x7 ? "Enabled" : "Custom hours"}</span>
+                                <span className="text-sm text-slate-400">
+                                    {form.is24x7 ? "Enabled" : "Custom hours"}
+                                </span>
                                 <button
                                     type="button"
                                     onClick={() => updateField("is24x7", !form.is24x7)}
-                                    className={`relative h-6 w-11 shrink-0 rounded-full transition ${form.is24x7 ? "bg-indigo-600" : "bg-slate-700"}`}
+                                    className={`relative h-6 w-11 shrink-0 rounded-full transition ${form.is24x7 ? "bg-indigo-600" : "bg-slate-700"
+                                        }`}
                                 >
-                                    <span className={`absolute top-1 h-4 w-4 rounded-full bg-white shadow transition ${form.is24x7 ? "left-6" : "left-1"}`} />
+                                    <span
+                                        className={`absolute top-1 h-4 w-4 rounded-full bg-white shadow transition ${form.is24x7 ? "left-6" : "left-1"
+                                            }`}
+                                    />
                                 </button>
                             </div>
                         </div>
@@ -448,16 +507,20 @@ export default function CreateServiceAreaPage() {
                                         className="rounded-xl border border-slate-800 bg-[#0C1321] p-4"
                                     >
                                         <div className="flex items-center justify-between">
-                                            <span className="text-sm font-medium text-slate-200">{label}</span>
+                                            <span className="text-sm font-medium text-slate-200">
+                                                {label}
+                                            </span>
                                             <button
                                                 type="button"
                                                 role="switch"
                                                 aria-checked={day.enabled}
                                                 onClick={() => updateDay(key, { enabled: !day.enabled })}
-                                                className={`relative h-5 w-9 shrink-0 rounded-full transition ${day.enabled ? "bg-emerald-600" : "bg-slate-600"}`}
+                                                className={`relative h-5 w-9 shrink-0 rounded-full transition ${day.enabled ? "bg-emerald-600" : "bg-slate-600"
+                                                    }`}
                                             >
                                                 <span
-                                                    className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition ${day.enabled ? "left-4" : "left-0.5"}`}
+                                                    className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition ${day.enabled ? "left-4" : "left-0.5"
+                                                        }`}
                                                 />
                                             </button>
                                         </div>
@@ -465,20 +528,28 @@ export default function CreateServiceAreaPage() {
                                         {day.enabled && (
                                             <div className="mt-3 grid grid-cols-2 gap-2">
                                                 <label className="block">
-                                                    <span className="block text-[10px] uppercase text-slate-500">Open</span>
+                                                    <span className="block text-[10px] uppercase text-slate-500">
+                                                        Open
+                                                    </span>
                                                     <input
                                                         type="time"
                                                         value={day.startTime}
-                                                        onChange={(e) => updateDay(key, { startTime: e.target.value })}
+                                                        onChange={(e) =>
+                                                            updateDay(key, { startTime: e.target.value })
+                                                        }
                                                         className="mt-1 w-full rounded-lg border border-slate-700 bg-[#0C1321] px-2 py-1.5 text-xs text-white outline-none focus:border-indigo-500"
                                                     />
                                                 </label>
                                                 <label className="block">
-                                                    <span className="block text-[10px] uppercase text-slate-500">Close</span>
+                                                    <span className="block text-[10px] uppercase text-slate-500">
+                                                        Close
+                                                    </span>
                                                     <input
                                                         type="time"
                                                         value={day.endTime}
-                                                        onChange={(e) => updateDay(key, { endTime: e.target.value })}
+                                                        onChange={(e) =>
+                                                            updateDay(key, { endTime: e.target.value })
+                                                        }
                                                         className="mt-1 w-full rounded-lg border border-slate-700 bg-[#0C1321] px-2 py-1.5 text-xs text-white outline-none focus:border-indigo-500"
                                                     />
                                                 </label>
@@ -519,33 +590,41 @@ export default function CreateServiceAreaPage() {
                     <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
                         <div className="rounded-xl border border-slate-800 bg-[#0C1321] p-4">
                             <p className="text-xs text-slate-400">Selected Location</p>
-                            <p className="mt-1 truncate text-sm font-medium text-white">{selectedPlace?.name || "Not selected"}</p>
+                            <p className="mt-1 truncate text-sm font-medium text-white">
+                                {selectedPlace?.name || "Not selected"}
+                            </p>
                         </div>
                         <div className="rounded-xl border border-slate-800 bg-[#0C1321] p-4">
                             <p className="text-xs text-slate-400">Service Points</p>
-                            <p className="mt-1 text-sm font-medium text-indigo-300">{servicePoints.length}</p>
+                            <p className="mt-1 text-sm font-medium text-indigo-300">
+                                {servicePoints.length}
+                            </p>
                         </div>
                         <div className="rounded-xl border border-slate-800 bg-[#0C1321] p-4">
                             <p className="text-xs text-slate-400">Total Vertices</p>
-                            <p className="mt-1 text-sm font-medium text-emerald-300">{totalVertices}</p>
+                            <p className="mt-1 text-sm font-medium text-emerald-300">
+                                {totalVertices}
+                            </p>
                         </div>
                     </div>
                 </section>
 
                 <div className="flex flex-col-reverse justify-end gap-3 sm:flex-row">
-                    <Link href="/services" className="rounded-xl border border-slate-700 px-5 py-3 text-center text-sm font-medium text-slate-300 transition hover:bg-slate-800">
+                    <Link
+                        href="/services"
+                        className="rounded-xl border border-slate-700 px-5 py-3 text-center text-sm font-medium text-slate-300 transition hover:bg-slate-800"
+                    >
                         Cancel
                     </Link>
-                    <button type="submit" disabled={saving} className="rounded-xl bg-indigo-600 px-6 py-3 text-sm font-medium text-white transition hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-50">
-                        {saving ? (
-                            <Loader label="Saving..." size="sm" inline />
-                        ) : (
-                            "Create Service Area"
-                        )}
+                    <button
+                        type="submit"
+                        disabled={saving}
+                        className="rounded-xl bg-indigo-600 px-6 py-3 text-sm font-medium text-white transition hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                        {saving ? "Saving..." : "Create Service Area"}
                     </button>
                 </div>
             </form>
         </div>
     );
 }
-//apps/super-admin-web/src/app/(dashboard)/services/create/page.tsx

@@ -163,23 +163,7 @@ export function VehicleModelFormModal({
                     )}
 
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                        <label className="block">
-                            <span className="mb-1.5 block text-xs font-medium text-slate-400">
-                                Make <span className="text-rose-400">*</span>
-                            </span>
-                            <select
-                                value={vehicleMakeId}
-                                onChange={(e) => setVehicleMakeId(e.target.value)}
-                                className="h-10 w-full rounded-lg border border-slate-700 bg-[#111c2e] px-3 text-sm text-slate-100 outline-none focus:border-indigo-500"
-                            >
-                                <option value="">Select make…</option>
-                                {makes.map((m) => (
-                                    <option key={m.id} value={m.id}>
-                                        {m.name} ({m.code})
-                                    </option>
-                                ))}
-                            </select>
-                        </label>
+
 
                         <label className="block">
                             <span className="mb-1.5 block text-xs font-medium text-slate-400">
@@ -194,6 +178,23 @@ export function VehicleModelFormModal({
                                 {types.map((t) => (
                                     <option key={t.id} value={t.id}>
                                         {t.name} ({t.code})
+                                    </option>
+                                ))}
+                            </select>
+                        </label>
+                        <label className="block">
+                            <span className="mb-1.5 block text-xs font-medium text-slate-400">
+                                Make <span className="text-rose-400">*</span>
+                            </span>
+                            <select
+                                value={vehicleMakeId}
+                                onChange={(e) => setVehicleMakeId(e.target.value)}
+                                className="h-10 w-full rounded-lg border border-slate-700 bg-[#111c2e] px-3 text-sm text-slate-100 outline-none focus:border-indigo-500"
+                            >
+                                <option value="">Select make…</option>
+                                {makes.map((m) => (
+                                    <option key={m.id} value={m.id}>
+                                        {m.name} ({m.code})
                                     </option>
                                 ))}
                             </select>

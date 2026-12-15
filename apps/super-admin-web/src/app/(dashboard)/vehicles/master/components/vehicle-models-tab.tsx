@@ -46,47 +46,79 @@ export function VehicleModelsTab() {
     const [deletingId, setDeletingId] = useState<string | null>(null);
     const [togglingId, setTogglingId] = useState<string | null>(null);
 
-    // Lookup data for the modal dropdowns + filters
     const [makes, setMakes] = useState<MakeOption[]>([]);
     const [types, setTypes] = useState<TypeOption[]>([]);
+    const [lookupsLoading, setLookupsLoading] = useState(true);
+    const [lookupsError, setLookupsError] = useState("");
 
     const [draftFilters, setDraftFilters] = useState<FilterState>(EMPTY_FILTERS);
     const [appliedFilters, setAppliedFilters] = useState<FilterState>(EMPTY_FILTERS);
 
-    /* ── Lookups (makes, types) — loaded once ───────────────────────── */
+    /* ── Load makes + types once ─────────────────────────────────────── */
     useEffect(() => {
         let cancelled = false;
 
         (async () => {
             try {
+                setLookupsLoading(true);
+                setLookupsError("");
+
                 const [makesRes, typesRes] = await Promise.all([
                     vehicleMakeService.list({ limit: 100 }),
                     vehiclesService.listTypes({ limit: 100 }),
                 ]);
+
                 if (cancelled) return;
+
+                // 🔍 Debug — remove after verifying
+                console.log("[lookups] makes raw:", makesRes);
+                console.log("[lookups] types raw:", typesRes);
+
+                // Makes: vehicleMakeService.list() → { data: { items: [...] } }
+                const makesItems: any[] =
+                    (makesRes as any)?.data?.items ??
+                    (Array.isArray((makesRes as any)?.data) ? (makesRes as any).data : []) ??
+                    [];
+
+                // Types: vehiclesService.listTypes() → { data: { items: [...] } } (probably)
+                const typesItems: any[] =
+                    (typesRes as any)?.data?.items ??
+                    (Array.isArray((typesRes as any)?.data) ? (typesRes as any).data : []) ??
+                    (Array.isArray(typesRes) ? (typesRes as any) : []) ??
+                    [];
+
                 setMakes(
-                    (makesRes.data?.items ?? []).map((m: any) => ({
-                        id: m.id,
-                        name: m.name,
-                        code: m.code,
-                    }))
+                    makesItems
+                        .map((m: any) => ({
+                            id: m.id ?? m._id,
+                            name: m.name,
+                            code: m.code,
+                        }))
+                        .filter((m) => m.id)
                 );
+
                 setTypes(
-                    (typesRes.data?.items ?? []).map((t: any) => ({
-                        id: t.id,
-                        name: t.name,
-                        code: t.code,
-                    }))
+                    typesItems
+                        .map((t: any) => ({
+                            id: t.id ?? t._id,
+                            name: t.name,
+                            code: t.code,
+                        }))
+                        .filter((t) => t.id)
                 );
-            } catch (e) {
-                console.error("Failed to load makes/types", e);
+            } catch (e: any) {
+                if (cancelled) return;
+                console.error("[lookups] failed:", e);
+                setLookupsError(e?.message || "Could not load makes or types.");
+            } finally {
+                if (!cancelled) setLookupsLoading(false);
             }
         })();
 
         return () => { cancelled = true; };
     }, []);
 
-    /* ── Models list ────────────────────────────────────────────────── */
+    /* ── Fetch models ────────────────────────────────────────────────── */
     const fetchItems = useCallback(async () => {
         try {
             setLoading(true);
@@ -122,7 +154,7 @@ export function VehicleModelsTab() {
         appliedFilters.vehicleMakeId !== "" ||
         appliedFilters.vehicleTypeId !== "";
 
-    /* ── Toggle ─────────────────────────────────────────────────────── */
+    /* ── Toggle status ───────────────────────────────────────────────── */
     const handleToggleStatus = async (row: VehicleModel) => {
         const next: VehicleMasterStatus =
             row.status === "ACTIVE" ? "INACTIVE" : "ACTIVE";
@@ -189,11 +221,33 @@ export function VehicleModelsTab() {
                         Manage models (Camry, Civic, Model 3, etc.) linked to a make and type.
                     </p>
                 </div>
-                <button type="button" onClick={openCreate}
-                    className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500">
+                <button
+                    type="button"
+                    onClick={openCreate}
+                    disabled={lookupsLoading || !makes.length || !types.length}
+                    className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500 disabled:opacity-50"
+                    title={
+                        lookupsLoading
+                            ? "Loading makes/types..."
+                            : !makes.length
+                                ? "No makes available"
+                                : !types.length
+                                    ? "No types available"
+                                    : undefined
+                    }
+                >
                     + Create Model
                 </button>
             </div>
+
+            {lookupsError && (
+                <div className="mt-4 flex items-start gap-3 rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm text-amber-200 shadow-lg">
+                    <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-amber-500/20 text-amber-300">!</span>
+                    <span className="flex-1">
+                        {lookupsError} — Make/Type filters will be empty.
+                    </span>
+                </div>
+            )}
 
             {error && (
                 <div className="mt-4 flex items-start gap-3 rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-3 text-sm text-rose-200 shadow-lg">
@@ -232,9 +286,10 @@ export function VehicleModelsTab() {
                         <select
                             value={draftFilters.vehicleMakeId}
                             onChange={(e) => setDraftFilters((p) => ({ ...p, vehicleMakeId: e.target.value }))}
-                            className="h-10 rounded-lg border border-slate-700 bg-[#111c2e] px-3 text-sm text-slate-100 outline-none focus:border-indigo-500"
+                            disabled={lookupsLoading || !makes.length}
+                            className="h-10 rounded-lg border border-slate-700 bg-[#111c2e] px-3 text-sm text-slate-100 outline-none focus:border-indigo-500 disabled:opacity-50"
                         >
-                            <option value="">All makes</option>
+                            <option value="">{lookupsLoading ? "Loading…" : "All makes"}</option>
                             {makes.map((m) => (
                                 <option key={m.id} value={m.id}>{m.name}</option>
                             ))}
@@ -245,13 +300,19 @@ export function VehicleModelsTab() {
                         <select
                             value={draftFilters.vehicleTypeId}
                             onChange={(e) => setDraftFilters((p) => ({ ...p, vehicleTypeId: e.target.value }))}
-                            className="h-10 rounded-lg border border-slate-700 bg-[#111c2e] px-3 text-sm text-slate-100 outline-none focus:border-indigo-500"
+                            disabled={lookupsLoading || !types.length}
+                            className="h-10 rounded-lg border border-slate-700 bg-[#111c2e] px-3 text-sm text-slate-100 outline-none focus:border-indigo-500 disabled:opacity-50"
                         >
-                            <option value="">All types</option>
+                            <option value="">{lookupsLoading ? "Loading…" : "All types"}</option>
                             {types.map((t) => (
                                 <option key={t.id} value={t.id}>{t.name}</option>
                             ))}
                         </select>
+                        {!lookupsLoading && types.length === 0 && (
+                            <p className="mt-1 text-xs text-amber-400">
+                                No vehicle types found. Create one in the Types tab first.
+                            </p>
+                        )}
                     </label>
                 </div>
 
@@ -262,13 +323,18 @@ export function VehicleModelsTab() {
                             : `${items.length} model${items.length === 1 ? "" : "s"} total`}
                     </p>
                     <div className="flex gap-2">
-                        <button type="button"
+                        <button
+                            type="button"
                             onClick={() => { setDraftFilters(EMPTY_FILTERS); setAppliedFilters(EMPTY_FILTERS); }}
-                            className="h-9 rounded-lg border border-slate-700 px-4 text-sm text-slate-300 transition hover:bg-slate-800">
+                            className="h-9 rounded-lg border border-slate-700 px-4 text-sm text-slate-300 transition hover:bg-slate-800"
+                        >
                             Reset
                         </button>
-                        <button type="button" onClick={() => setAppliedFilters({ ...draftFilters })}
-                            className="h-9 rounded-lg bg-indigo-600 px-5 text-sm font-medium text-white transition hover:bg-indigo-500">
+                        <button
+                            type="button"
+                            onClick={() => setAppliedFilters({ ...draftFilters })}
+                            className="h-9 rounded-lg bg-indigo-600 px-5 text-sm font-medium text-white transition hover:bg-indigo-500"
+                        >
                             Apply filters
                         </button>
                     </div>

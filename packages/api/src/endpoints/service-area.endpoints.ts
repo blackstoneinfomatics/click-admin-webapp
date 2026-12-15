@@ -41,3 +41,4 @@ export const SERVICE_AREA_ENDPOINTS = {
     OVERRIDE_BY_ID: (id: string, overrideId: string) =>
         `${SERVICE_AREA_ADMIN_BASE}/${id}/overrides/${overrideId}`,
 } as const;
+//service-area.endpoints.ts
