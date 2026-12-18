@@ -16,6 +16,10 @@ export * from "./types/user.types";
 export * from "./endpoints/vehicle.endpoints";
 export * from "./services/vehicles.service";
 export * from "./types/vehicle.types";
+export * from "./endpoints/admin-vehicle.endpoints";
+export * from "./services/admin-vehicles.service";
+export * from "./types/admin-vehicle.types";
+export { adminVehiclesService } from "./services/admin-vehicles.service";
 
 // --- Service Area ---
 export * from "./endpoints/service-area.endpoints";
